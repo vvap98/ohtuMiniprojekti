@@ -39,3 +39,19 @@ class Viittauskirjasto:
     def luo_bibtex(self):
         bib = Bibtex()
         bib.muodosta_bibtex(self.viitteet)
+
+    def hae(self, rajaus, hakusana):
+        tulokset = []
+
+        for viite in self.viitteet:
+            if rajaus == "avain":
+                arvo = viite.avain
+            elif rajaus == "tyyppi":
+                arvo = viite.tyyppi
+            else:
+                arvo = viite.kentat.get(rajaus, "")
+
+            if hakusana in arvo:
+                tulokset.append(viite)
+
+        return tulokset

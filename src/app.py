@@ -41,12 +41,30 @@ class App:
                     self.io.write("Viite poistettu.")
                 else:
                     self.io.write("Viitettä ei löytynyt.")
-            elif komento == "nayta":
-                for viite in self.viittaus_kirjasto.viitteet:
-                    self.io.write(viite)
             elif komento == "luo bibtex":
                 self.viittaus_kirjasto.luo_bibtex()
+            elif komento == "nayta":
+                self.nayta_viitteet()
             elif komento == "lopeta":
                 return
             else:
                 self.io.write("Tuntematon komento.")
+
+    def nayta_viitteet(self):
+        rajaus = self.io.read("Anna rajaus (avain, tyyppi, year, author, title) tai näytä kaikki (kaikki): ")
+        if rajaus == "kaikki":
+            viitteet = self.viittaus_kirjasto.viitteet
+
+        elif rajaus == "avain" or rajaus == "tyyppi" or rajaus == "year" or rajaus == "author" or rajaus == "title":
+            hakusana = self.io.read("Anna hakusana: ")
+            viitteet = self.viittaus_kirjasto.hae(rajaus, hakusana)
+
+        else:
+            self.io.write("Tuntematon hakuehto.")
+            return
+
+        if viitteet:
+            for viite in viitteet:
+                self.io.write(viite)
+        else:
+            self.io.write("Hakuehdoilla ei löytynyt viitteitä.")
