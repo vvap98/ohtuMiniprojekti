@@ -34,3 +34,19 @@ class Viittauskirjasto:
         self.viitteet = []
         for d in data:
             self.viitteet.append(Lahdeviittaus(d["tyyppi"], d["avain"], d["kentat"]))
+
+    def hae(self, rajaus, hakusana):
+        tulokset = []
+
+        for viite in self.viitteet:
+            if rajaus == "avain":
+                arvo = viite.avain
+            elif rajaus == "tyyppi":
+                arvo = viite.tyyppi
+            else:
+                arvo = viite.kentat.get(rajaus, "")
+
+            if hakusana in arvo:
+                tulokset.append(viite)
+
+        return tulokset
