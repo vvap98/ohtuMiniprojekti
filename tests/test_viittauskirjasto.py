@@ -2,7 +2,6 @@ import unittest
 import os
 import tempfile
 from viittauskirjasto import Viittauskirjasto
-from lahdeviittaus import Lahdeviittaus
 
 class TestViittauskirjasto(unittest.TestCase):
     def setUp(self):
@@ -11,41 +10,87 @@ class TestViittauskirjasto(unittest.TestCase):
         os.chdir(self.tmp.name)
         os.makedirs("data")
         self.kirjasto = Viittauskirjasto()
+        self.kirja = {
+            "author": "Lönnrot, Elias",
+            "title": "Kalevala",
+            "publisher": "SKS",
+            "year": "1835",
+        }
 
     def tearDown(self):
         os.chdir(self.alkuperainen_kansio)
         self.tmp.cleanup()
 
+
     def test_uusi_kirjasto_on_tyhja(self):
         self.assertEqual(self.kirjasto.viitteet, [])
 
-    def test_poista_viite(self):
-        self.kirjasto.lisaa_viite("Teos1", 2026, "Kirjoittaja1")
-        self.kirjasto.lisaa_viite("Teos2", 2026, "Kirjoittaja2")
 
-        self.kirjasto.poista_viite("Teos2")
+    def test_lisaa_viite_lisaa_listaan(self):
+        self.kirjasto.lisaa_viite("book", "kalevala1835", self.kirja)
 
         self.assertEqual(len(self.kirjasto.viitteet), 1)
+        self.assertEqual(self.kirjasto.viitteet[0].avain, "kalevala1835")
+        self.assertEqual(self.kirjasto.viitteet[0].kentat, self.kirja)
 
-    def test_virheellinen_poisto_ei_onnistu(self):
-        self.kirjasto.lisaa_viite("Teos1", 2026, "Kirjoittaja1")
-        self.kirjasto.lisaa_viite("Teos2", 2026, "Kirjoittaja2")
+    def test_lisaa_useita_viitteita(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+        self.kirjasto.lisaa_viite("book", "a2", self.kirja)
 
-        self.kirjasto.poista_viite("Teos")
+        self.assertEqual([v.avain for v in self.kirjasto.viitteet], ["a1", "a2"])
 
-        self.assertEqual(len(self.kirjasto.viitteet), 2)
+    def test_lisaa_viite_tuntemattomalla_tyypilla_heittaa_virheen(self):
+        with self.assertRaises(ValueError):
+            self.kirjasto.lisaa_viite("ei_tyyppi", "a1", {})
 
-    def test_viitteet_sailyvat_uudelleenkaynnistyksen_yli(self):
-        self.kirjasto.lisaa_viite("Kalevala", 1835, "Lönnrot")
+        self.assertEqual(self.kirjasto.viitteet, [])
+
+    def test_viite_sailyy_uudelleenkaynnistyksen_yli(self):
+        self.kirjasto.lisaa_viite("book", "kalevala1835", self.kirja)
 
         uusi_kirjasto = Viittauskirjasto()
 
-        self.assertEqual([v.teos for v in uusi_kirjasto.viitteet], ["Kalevala"])
+        self.assertEqual(len(uusi_kirjasto.viitteet), 1)
+        viite = uusi_kirjasto.viitteet[0]
+        self.assertEqual(viite.tyyppi, "book")
+        self.assertEqual(viite.avain, "kalevala1835")
+        self.assertEqual(viite.kentat, self.kirja)
+
+    def test_skandit_sailyvat_tallennuksessa(self):
+        self.kirjasto.lisaa_viite("book", "k1", self.kirja)
+
+        uusi_kirjasto = Viittauskirjasto()
+
+        self.assertEqual(uusi_kirjasto.viitteet[0].kentat["author"], "Lönnrot, Elias")
+
+    def test_lataus_toimii_vaikka_tiedostoa_ei_ole(self):
+        self.assertFalse(os.path.exists("data/viitteet.json"))
+        self.assertEqual(Viittauskirjasto().viitteet, [])
+
+    def test_poista_viite_poistaa_oikean_viitteen(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+        self.kirjasto.lisaa_viite("book", "a2", self.kirja)
+
+        self.kirjasto.poista_viite("a2")
+
+        self.assertEqual([v.avain for v in self.kirjasto.viitteet], ["a1"])
+
+    def test_poista_viite_palauttaa_true_kun_poisto_onnistuu(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+
+        self.assertTrue(self.kirjasto.poista_viite("a1"))
+
+    def test_poista_olematon_viite_palauttaa_false(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+
+        self.assertFalse(self.kirjasto.poista_viite("ei_ole"))
+        self.assertEqual(len(self.kirjasto.viitteet), 1)
 
     def test_poisto_tallentuu_tiedostoon(self):
-        self.kirjasto.lisaa_viite("Kalevala", 1835, "Lönnrot")
-        self.kirjasto.poista_viite("Kalevala")
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+        self.kirjasto.lisaa_viite("book", "a2", self.kirja)
+        self.kirjasto.poista_viite("a1")
 
         uusi_kirjasto = Viittauskirjasto()
 
-        self.assertEqual(uusi_kirjasto.viitteet, [])
+        self.assertEqual([v.avain for v in uusi_kirjasto.viitteet], ["a2"])

@@ -6,15 +6,18 @@ class Viittauskirjasto:
         self.viitteet = []
         self.lataa()
 
-    def lisaa_viite(self, teos, vuosiluku, kirjoittaja):
-        lahde_viittaus = Lahdeviittaus(teos, vuosiluku, kirjoittaja)
+    def lisaa_viite(self, tyyppi, avain, kentat):
+        lahde_viittaus = Lahdeviittaus(tyyppi, avain, kentat)
+        if lahde_viittaus.puuttuvat_pakolliset():
+            return False
         self.viitteet.append(lahde_viittaus)
         self.tallenna()
+        return True
 
-    def poista_viite(self, teos):
+    def poista_viite(self, avain):
         poistettu = False
         for lahde_viittaus in self.viitteet:
-            if lahde_viittaus.teos == teos:
+            if lahde_viittaus.avain == avain:
                 self.viitteet.remove(lahde_viittaus)
                 self.tallenna()
                 poistettu = True
@@ -28,7 +31,6 @@ class Viittauskirjasto:
     def lataa(self):
         json_kasittely = JsonHandler()
         data = json_kasittely.lataa()
-        self.viitteet = [
-            Lahdeviittaus(d["teos"], d["vuosiluku"], d["kirjoittaja"])
-            for d in data
-        ]
+        self.viitteet = []
+        for d in data:
+            self.viitteet.append(Lahdeviittaus(d["tyyppi"], d["avain"], d["kentat"]))

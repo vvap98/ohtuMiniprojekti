@@ -1,4 +1,5 @@
 import json
+import os
 
 
 class JsonHandler:
@@ -9,12 +10,12 @@ class JsonHandler:
         data = []
         for viite in viitteet:
             viite_data = {
-                "teos": viite.teos,
-                "vuosiluku": viite.vuosiluku,
-                "kirjoittaja": viite.kirjoittaja
+                "tyyppi": viite.tyyppi,
+                "avain": viite.avain,
+                "kentat": viite.kentat
             }
             data.append(viite_data)
-
+        os.makedirs("data", exist_ok=True) #jos kansiota ei ole niin ei kaadu
         with open("data/viitteet.json", "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
 
