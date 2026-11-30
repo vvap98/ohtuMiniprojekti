@@ -1,5 +1,6 @@
 from lahdeviittaus import Lahdeviittaus
 from viitteet_json import JsonHandler
+from bibtex import Bibtex
 
 class Viittauskirjasto:
     def __init__(self):
@@ -34,3 +35,7 @@ class Viittauskirjasto:
         self.viitteet = []
         for d in data:
             self.viitteet.append(Lahdeviittaus(d["tyyppi"], d["avain"], d["kentat"]))
+
+    def luo_bibtex(self):
+        bib = Bibtex()
+        bib.muodosta_bibtex(self.viitteet)

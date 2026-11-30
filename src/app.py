@@ -7,7 +7,7 @@ class App:
     def run(self):
         self.io.write("Tervetuloa viittauskirjastoon!")
         while True:
-            komento = self.io.read("Anna komento (lisaa, poista, nayta, lopeta): ")
+            komento = self.io.read("Anna komento (lisaa, poista, nayta, lopeta, luo bibtex): ")
             if komento == "lisaa":
                 tyyppi = self.io.read("Anna tyyppi (" + ", ".join(VIITETYYPIT) + "): ")
                 if tyyppi not in VIITETYYPIT:
@@ -44,6 +44,8 @@ class App:
             elif komento == "nayta":
                 for viite in self.viittaus_kirjasto.viitteet:
                     self.io.write(viite)
+            elif komento == "luo bibtex":
+                self.viittaus_kirjasto.luo_bibtex()
             elif komento == "lopeta":
                 return
             else:
