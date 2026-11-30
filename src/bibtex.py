@@ -1,9 +1,10 @@
-import tkinter as tk
-from tkinter import filedialog
 
 class Bibtex:
 
     def muodosta_bibtex(self, viitteet):
+        import tkinter as tk
+        from tkinter import filedialog
+
         bibtex_content = ""
         for viite in viitteet:
             bibtex_viite = f"@{viite.tyyppi}{{{viite.avain},\n"
