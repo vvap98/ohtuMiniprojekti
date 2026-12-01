@@ -64,15 +64,12 @@ class Viittauskirjasto:
             case "avain":
                 if re.match(r'^10.\d{4,9}/[-._;()/:A-Z0-9]+$', arvo):
                     return "ok"
-                else:
-                    return "Virhe! Avain ei ole DOI-muodossa"
+                return "Virhe! Avain ei ole DOI-muodossa"
             case "year":
                 if re.match(r'^[0-9]+$', arvo):
                     return "ok"
-                else:
-                    return "Virhe! Vuosi voi sisältää vain numeroita"
+                return "Virhe! Vuosi voi sisältää vain numeroita"
             case default:
                 if re.match(r'^[ \ta-zA-Z0-9]+$', arvo):
                     return "ok"
-                else:
-                    return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
+                return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
