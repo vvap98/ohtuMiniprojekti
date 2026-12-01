@@ -1,10 +1,9 @@
+import tkinter as tk
+from tkinter import filedialog
 
 class Bibtex:
 
     def muodosta_bibtex(self, viitteet):
-        import tkinter as tk
-        from tkinter import filedialog
-
         bibtex_content = ""
         for viite in viitteet:
             bibtex_viite = f"@{viite.tyyppi}{{{viite.avain},\n"
@@ -16,6 +15,11 @@ class Bibtex:
 
             bibtex_content += bibtex_viite
 
+        return bibtex_content
+
+    def luo_bibtex(self, viitteet):
+        content = self.muodosta_bibtex(viitteet)
+
         root = tk.Tk()
         root.withdraw()
 
@@ -23,12 +27,12 @@ class Bibtex:
             title="Save BibTeX File",
             defaultextension=".bib",
             initialfile="references.bib",
-           filetypes=[("BibTeX files", "*.bib"), ("All files", "*.*")]
+            filetypes=[("BibTeX files", "*.bib"), ("All files", "*.*")]
         )
 
         if tiedostopolku:
             with open(tiedostopolku, "w", encoding="utf-8") as file:
-                file.write(bibtex_content)
+                file.write(content)
             print(f"Tallennettu: {tiedostopolku}")
         else:
             print("Tallennus peruutettu")
