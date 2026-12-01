@@ -94,3 +94,44 @@ class TestViittauskirjasto(unittest.TestCase):
         uusi_kirjasto = Viittauskirjasto()
 
         self.assertEqual([v.avain for v in uusi_kirjasto.viitteet], ["a2"])
+
+    def test_haku_osittaisella_hakusanalla(self):
+        self.kirjasto.lisaa_viite("book", "kalevala1835", self.kirja)
+
+        tulokset = self.kirjasto.hae("author", "Lönn")
+
+        self.assertEqual(len(tulokset), 1)
+
+    def test_haku_palauttaa_kaikki_osumat(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+        self.kirjasto.lisaa_viite("book", "a2", self.kirja)
+
+        tulokset = self.kirjasto.hae("year", "1835")
+
+        self.assertEqual(len(tulokset), 2)
+
+    def test_haku_virheellisestä_kentasta(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+
+        tulokset = self.kirjasto.hae("editor", "Matti")
+
+        self.assertEqual(tulokset, [])
+
+    def test_haku_tyhjalla_hakusanalla(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+
+        tulokset = self.kirjasto.hae("author", "")
+
+        self.assertEqual(len(tulokset), 1)
+
+    def test_haku_ei_loyda_osumia(self):
+        self.kirjasto.lisaa_viite("book", "a1", self.kirja)
+
+        tulokset = self.kirjasto.hae("author", "Tuntematon")
+
+        self.assertEqual(tulokset, [])
+
+    def test_haku_tyhjasta_kirjastosta(self):
+        tulokset = self.kirjasto.hae("author", "Lönnrot")
+
+        self.assertEqual(tulokset, [])
