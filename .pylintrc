@@ -1,0 +1,33 @@
+[MAIN]
+
+ignore=tests
+
+[MESSAGE CONTROL]
+
+disable=raw-checker-failed,
+        bad-inline-option,
+        locally-disabled,
+        file-ignored,
+        suppressed-message,
+        useless-suppression,
+        deprecated-pragma,
+        use-symbolic-message-instead,
+        missing-module-docstring,
+        missing-function-docstring,
+        missing-class-docstring,
+        missing-final-newline,
+        too-few-public-methods,
+        trailing-whitespace
+
+        
+[FORMAT]
+
+max-line-length=120
+
+[DESIGN]
+
+max-branches=20
+
+[BASIC]
+
+argument-naming-style=snake_case
