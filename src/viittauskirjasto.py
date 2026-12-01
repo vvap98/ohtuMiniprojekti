@@ -62,22 +62,17 @@ class Viittauskirjasto:
         # tarkista, että annettu arvo on sallittu kyseiselle viitetyypille
         match tyyppi:
             case "avain":
-                if re.match("^(10\.\d{4,5}\/[\S]+[^;,.\s])$", arvo):
+                if re.match(r'^10.\d{4,9}/[-._;()/:A-Z0-9]+$', arvo):
                     return "ok"
                 else:
                     return "Virhe! Avain ei ole DOI-muodossa"
             case "year":
-                if re.match("^[0-9]+$", arvo):
+                if re.match(r'^[0-9]+$', arvo):
                     return "ok"
                 else:
                     return "Virhe! Vuosi voi sisältää vain numeroita"
             case default:
-                if re.match("^[ \ta-zA-Z0-9]+$", arvo):
+                if re.match(r'^[ \ta-zA-Z0-9]+$', arvo):
                     return "ok"
                 else:
                     return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
-
-
-        if tyyppi == "kirja":
-            return "ok"
-        return "Virheellinen arvo: {} ei ole sallittu viitetyypille {}".format(arvo, tyyppi)
