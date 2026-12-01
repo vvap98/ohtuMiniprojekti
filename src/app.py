@@ -3,7 +3,7 @@ class App:
     def __init__(self, viittaus_kirjasto, io):
         self.viittaus_kirjasto = viittaus_kirjasto
         self.io = io
-    #TODO älä salli puuttuvia pakollisia kenttiä. Varmista että avaimet uniikkeja jne
+
     def run(self):
         self.io.write("Tervetuloa viittauskirjastoon!")
         while True:
@@ -16,7 +16,7 @@ class App:
 
                 avain = self.io.read("Anna avain: ").strip()
                 while not avain:
-                   avain = self.io.read("Avain ei voi olla tyhjä: ").strip()
+                    avain = self.io.read("Avain ei voi olla tyhjä: ").strip()
 
                 kentat = {}
                 for kentta in VIITETYYPIT[tyyppi]["pakolliset"]:
@@ -55,7 +55,7 @@ class App:
         if rajaus == "kaikki":
             viitteet = self.viittaus_kirjasto.viitteet
 
-        elif rajaus == "avain" or rajaus == "tyyppi" or rajaus == "year" or rajaus == "author" or rajaus == "title":
+        elif rajaus in ('avain', 'tyyppi', 'year', 'author', 'title'):
             hakusana = self.io.read("Anna hakusana: ")
             viitteet = self.viittaus_kirjasto.hae(rajaus, hakusana)
 

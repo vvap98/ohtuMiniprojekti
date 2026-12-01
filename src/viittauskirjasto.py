@@ -38,7 +38,7 @@ class Viittauskirjasto:
 
     def luo_bibtex(self):
         bib = Bibtex()
-        bib.muodosta_bibtex(self.viitteet)
+        bib.luo_bibtex(self.viitteet)
 
     def hae(self, rajaus, hakusana):
         tulokset = []
