@@ -69,7 +69,7 @@ class Viittauskirjasto:
                 if re.match(r'^[0-9]+$', arvo):
                     return "ok"
                 return "Virhe! Vuosi voi sisältää vain numeroita"
-            case default:
+            case _:
                 if re.match(r'^[ \ta-zA-Z0-9]+$', arvo):
                     return "ok"
                 return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
