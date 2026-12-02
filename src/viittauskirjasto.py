@@ -61,15 +61,15 @@ class Viittauskirjasto:
     def tarkista_arvo(self, tyyppi, arvo):
         # tarkista, että annettu arvo on sallittu kyseiselle viitetyypille
         match tyyppi:
-            case "avain":
-                if re.match(r'^10.\d{4,9}/[-._;()/:A-Z0-9]+$', arvo):
+            case "avain":   # osaa tarkistaa DOI-muodon
+                if re.match(r'^10.\d{4,9}/[-._;()/:a-zA-Z0-9]+$', arvo):
                     return "ok"
                 return "Virhe! Avain ei ole DOI-muodossa"
-            case "year":
+            case "year":    # osaa tarkistaa että vuosi on kokonaisluku
                 if re.match(r'^[0-9]+$', arvo):
                     return "ok"
                 return "Virhe! Vuosi voi sisältää vain numeroita"
-            case _:
-                if re.match(r'^[ \ta-zA-Z0-9]+$', arvo):
+            case _:         # osaa tarkistaa että arvo ei sisällä erikoismerkkejä
+                if re.match(r'^[\ \.\'\:\,\!\?a-öA-Ö0-9]+$', arvo):
                     return "ok"
                 return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi

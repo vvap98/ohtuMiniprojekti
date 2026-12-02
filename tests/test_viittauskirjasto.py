@@ -135,3 +135,48 @@ class TestViittauskirjasto(unittest.TestCase):
         tulokset = self.kirjasto.hae("author", "Lönnrot")
 
         self.assertEqual(tulokset, [])
+
+    def test_doi_tarkistus_toimii_oikeilla_arvoilla(self):
+        doi_palautus1 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz123")
+        doi_palautus2 = self.kirjasto.tarkista_arvo("avain", "10.1080/10509585.2015.1092083.")
+        doi_palautus3 = self.kirjasto.tarkista_arvo("avain", "10.5334/dsj-2017-040")
+
+        self.assertEqual(doi_palautus1, "ok")
+        self.assertEqual(doi_palautus2, "ok")
+        self.assertEqual(doi_palautus3, "ok")
+
+    def test_vuosi_tarkistus_toimii_oikeilla_arvoilla(self):
+        vuosi_palautus1 = self.kirjasto.tarkista_arvo("year", "0000")
+        vuosi_palautus2 = self.kirjasto.tarkista_arvo("year", "2025")
+        vuosi_palautus3 = self.kirjasto.tarkista_arvo("year", "99999999")
+
+        self.assertEqual(vuosi_palautus1, "ok")
+        self.assertEqual(vuosi_palautus2, "ok")
+        self.assertEqual(vuosi_palautus3, "ok")
+
+    def test_teksti_tarkistus_toimii_oikeilla_arvoilla(self):
+        teksti_palautus1 = self.kirjasto.tarkista_arvo("title", "Kalevala")
+        teksti_palautus2 = self.kirjasto.tarkista_arvo("author", "Lönnrot, Elias")
+        teksti_palautus3 = self.kirjasto.tarkista_arvo("publisher", "SKS")
+        teksti_palautus4 = self.kirjasto.tarkista_arvo("note", "Tämä on sallittuja outoja merkkejä: . ' : , ! ?")
+
+        self.assertEqual(teksti_palautus1, "ok")
+        self.assertEqual(teksti_palautus2, "ok")
+        self.assertEqual(teksti_palautus3, "ok")
+        self.assertEqual(teksti_palautus4, "ok")
+
+    def test_doi_tarkistus_palauttaa_virheilmoituksen_vaarilla_arvoilla(self):
+        virhe_palautus1 = self.kirjasto.tarkista_arvo("avain", "10.1x00/xyz4123")
+        virhe_palautus2 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz@123")
+        virhe_palautus3 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz 123")
+
+        self.assertEqual(virhe_palautus1, "Virhe! Avain ei ole DOI-muodossa")
+        self.assertEqual(virhe_palautus2, "Virhe! Avain ei ole DOI-muodossa")
+        self.assertEqual(virhe_palautus3, "Virhe! Avain ei ole DOI-muodossa")
+
+    def test_tarkistus_palauttaa_virheilmoituksen_vaarilla_arvoilla(self):
+        virhe_palautus1 = self.kirjasto.tarkista_arvo("publisher", "Tämä testaa kiellettyjä merkkejä: @#$%^&*()")
+        virhe_palautus2 = self.kirjasto.tarkista_arvo("year", "2O25")
+
+        self.assertEqual(virhe_palautus1, "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille publisher")
+        self.assertEqual(virhe_palautus2, "Virhe! Vuosi voi sisältää vain numeroita")
