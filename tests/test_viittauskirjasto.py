@@ -136,10 +136,19 @@ class TestViittauskirjasto(unittest.TestCase):
 
         self.assertEqual(tulokset, [])
 
+    def test_avain_tarkistus_toimii_oikeilla_arvoilla(self):
+        avain_palautus1 = self.kirjasto.tarkista_arvo("avain", "kirja1")
+        avain_palautus2 = self.kirjasto.tarkista_arvo("avain", "book2")
+        avain_palautus3 = self.kirjasto.tarkista_arvo("avain", "article3")
+
+        self.assertEqual(avain_palautus1, "ok")
+        self.assertEqual(avain_palautus2, "ok")
+        self.assertEqual(avain_palautus3, "ok")
+
     def test_doi_tarkistus_toimii_oikeilla_arvoilla(self):
-        doi_palautus1 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz123")
-        doi_palautus2 = self.kirjasto.tarkista_arvo("avain", "10.1080/10509585.2015.1092083.")
-        doi_palautus3 = self.kirjasto.tarkista_arvo("avain", "10.5334/dsj-2017-040")
+        doi_palautus1 = self.kirjasto.tarkista_arvo("doi", "10.1000/xyz123")
+        doi_palautus2 = self.kirjasto.tarkista_arvo("doi", "10.1080/10509585.2015.1092083.")
+        doi_palautus3 = self.kirjasto.tarkista_arvo("doi", "10.5334/dsj-2017-040")
 
         self.assertEqual(doi_palautus1, "ok")
         self.assertEqual(doi_palautus2, "ok")
@@ -166,17 +175,41 @@ class TestViittauskirjasto(unittest.TestCase):
         self.assertEqual(teksti_palautus4, "ok")
 
     def test_doi_tarkistus_palauttaa_virheilmoituksen_vaarilla_arvoilla(self):
-        virhe_palautus1 = self.kirjasto.tarkista_arvo("avain", "10.1x00/xyz4123")
-        virhe_palautus2 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz@123")
-        virhe_palautus3 = self.kirjasto.tarkista_arvo("avain", "10.1000/xyz 123")
+        virhe_palautus1 = self.kirjasto.tarkista_arvo("doi", "10.1x00/xyz4123")
+        virhe_palautus2 = self.kirjasto.tarkista_arvo("doi", "10.1000/xyz@123")
+        virhe_palautus3 = self.kirjasto.tarkista_arvo("doi", "10.1000/xyz 123")
+        virhe_palautus4 = self.kirjasto.tarkista_arvo("doi", "")
 
-        self.assertEqual(virhe_palautus1, "Virhe! Avain ei ole DOI-muodossa")
-        self.assertEqual(virhe_palautus2, "Virhe! Avain ei ole DOI-muodossa")
-        self.assertEqual(virhe_palautus3, "Virhe! Avain ei ole DOI-muodossa")
+        self.assertEqual(virhe_palautus1, "Virhe! DOI-avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus2, "Virhe! DOI-avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus3, "Virhe! DOI-avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus4, "Arvo ei voi olla tyhjä")
+
+    def test_avain_tarkistus_palauttaa_virheilmoituksen_vaarilla_arvoilla(self):
+        virhe_palautus1 = self.kirjasto.tarkista_arvo("avain", "kirja1 ")
+        virhe_palautus2 = self.kirjasto.tarkista_arvo("avain", " kirja2")
+        virhe_palautus3 = self.kirjasto.tarkista_arvo("avain", "k!rja3")
+        virhe_palautus4 = self.kirjasto.tarkista_arvo("avain", "")
+
+        self.assertEqual(virhe_palautus1, "Virhe! Avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus2, "Virhe! Avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus3, "Virhe! Avain ei ole sallitussa muodossa")
+        self.assertEqual(virhe_palautus4, "Arvo ei voi olla tyhjä")
 
     def test_tarkistus_palauttaa_virheilmoituksen_vaarilla_arvoilla(self):
         virhe_palautus1 = self.kirjasto.tarkista_arvo("publisher", "Tämä testaa kiellettyjä merkkejä: @#$%^&*()")
         virhe_palautus2 = self.kirjasto.tarkista_arvo("year", "2O25")
+        virhe_palautus3 = self.kirjasto.tarkista_arvo("title", "")
+        virhe_palautus4 = self.kirjasto.tarkista_arvo("year", "")
 
         self.assertEqual(virhe_palautus1, "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille publisher")
         self.assertEqual(virhe_palautus2, "Virhe! Vuosi voi sisältää vain numeroita")
+        self.assertEqual(virhe_palautus3, "Arvo ei voi olla tyhjä")
+        self.assertEqual(virhe_palautus4, "Arvo ei voi olla tyhjä")
+
+    def test_avain_tarkistus_palauttaa_virheilmoituksen_kun_avain_on_jo_kaytossa(self):
+        self.kirjasto.lisaa_viite("book", "kalevala1835", self.kirja)
+
+        virhe_palautus = self.kirjasto.tarkista_arvo("avain", "kalevala1835")
+
+        self.assertEqual(virhe_palautus, "Virhe! Avain on jo käytössä")

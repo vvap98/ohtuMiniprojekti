@@ -14,15 +14,21 @@ class App:
                     self.io.write("Tuntematon tyyppi.")
                     continue
 
+                # pyydä käyttäjältä avain ja tarkista, että se on sallitussa
                 avain = self.io.read("Anna avain: ").strip()
-                while not avain:
-                    avain = self.io.read("Avain ei voi olla tyhjä: ").strip()
+                tarkistus_tulos1 = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
+                while not tarkistus_tulos1 == "ok":
+                    avain = self.io.read(tarkistus_tulos1 + ": ").strip()
+                    tarkistus_tulos1 = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
 
+                # pyydä käyttäjältä pakolliset arvot, ja tarkista että ne ovat sallittuja
                 kentat = {}
                 for kentta in VIITETYYPIT[tyyppi]["pakolliset"]:
                     arvo = self.io.read(kentta + " (pakollinen): ").strip()
-                    while not arvo:
-                        arvo = self.io.read(kentta + " ei voi olla tyhjä: ").strip()
+                    tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
+                    while not tarkistus_tulos2 == "ok":
+                        arvo = self.io.read(tarkistus_tulos2 + ": ").strip()
+                        tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
                     kentat[kentta] = arvo
 
                 for kentta in VIITETYYPIT[tyyppi]["valinnaiset"]:

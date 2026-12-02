@@ -60,16 +60,21 @@ class Viittauskirjasto:
 
     def tarkista_arvo(self, tyyppi, arvo):
         # tarkista, että annettu arvo on sallittu kyseiselle viitetyypille
+        if not arvo:
+            return "Arvo ei voi olla tyhjä"
         match tyyppi:
-            case "avain":   # osaa tarkistaa DOI-muodon
-                if re.match(r'^10.\d{4,9}/[-._;()/:a-zA-Z0-9]+$', arvo):
-                    return "ok"
-                return "Virhe! Avain ei ole DOI-muodossa"
+            case "doi":   # osaa tarkistaa DOI-muodon
+                if not re.match(r'^10.\d{4,9}/[-._;()/:a-zA-Z0-9]+$', arvo):
+                    return "Virhe! DOI-avain ei ole sallitussa muodossa"
+            case "avain": # osaa tarkistaa avaimen
+                if not re.match(r'^[a-zA-Z0-9]+$', arvo):
+                    return "Virhe! Avain ei ole sallitussa muodossa"
+                if self.hae("avain", arvo) != []:
+                    return "Virhe! Avain on jo käytössä"
             case "year":    # osaa tarkistaa että vuosi on kokonaisluku
-                if re.match(r'^[0-9]+$', arvo):
-                    return "ok"
-                return "Virhe! Vuosi voi sisältää vain numeroita"
+                if not re.match(r'^[0-9]+$', arvo):
+                    return "Virhe! Vuosi voi sisältää vain numeroita"
             case _:         # osaa tarkistaa että arvo ei sisällä erikoismerkkejä
-                if re.match(r'^[\ \.\'\:\,\!\?a-öA-Ö0-9]+$', arvo):
-                    return "ok"
-                return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
+                if not re.match(r'^[\ \.\'\:\,\!\?a-öA-Ö0-9]+$', arvo):
+                    return "Virhe! Käytössä on kiellettyjä merkkejä viitetyypille " + tyyppi
+        return "ok"
