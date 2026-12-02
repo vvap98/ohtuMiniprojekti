@@ -37,7 +37,7 @@ class Viittauskirjasto:
         self.viitteet = []
         for d in data:
             self.viitteet.append(Lahdeviittaus(d["tyyppi"], d["avain"], d["kentat"]))
-
+#testikommentti
     def luo_bibtex(self):
         bib = Bibtex()
         bib.luo_bibtex(self.viitteet)
