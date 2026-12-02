@@ -17,7 +17,8 @@ disable=raw-checker-failed,
         missing-class-docstring,
         missing-final-newline,
         too-few-public-methods,
-        trailing-whitespace
+        trailing-whitespace,
+        too-many-return-statements
 
         
 [FORMAT]

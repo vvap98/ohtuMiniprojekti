@@ -69,7 +69,7 @@ class Viittauskirjasto:
             case "avain": # osaa tarkistaa avaimen
                 if not re.match(r'^[a-zA-Z0-9]+$', arvo):
                     return "Virhe! Avain ei ole sallitussa muodossa"
-                if self.hae("avain", arvo) != []:
+                if self.hae("avain", arvo):
                     return "Virhe! Avain on jo käytössä"
             case "year":    # osaa tarkistaa että vuosi on kokonaisluku
                 if not re.match(r'^[0-9]+$', arvo):
