@@ -9,37 +9,22 @@ class App:
         while True:
             komento = self.io.read("Anna komento (lisaa, poista, nayta, lopeta, luo bibtex): ")
             if komento == "lisaa":
-                tyyppi = self.io.read("Anna tyyppi (" + ", ".join(VIITETYYPIT) + "): ")
+                tyyppi = self.io.read("Anna tyyppi (doi, " + ", ".join(VIITETYYPIT) + "): ")
+                # DOI-viitteiden lisääminen on erillinen prosessi
+                # ota alla oleva koodi käyttöön, kun DOI-viitteiden lisääminen on toteutettu
+                #if tyyppi == "doi":
+                #    self.doi_lisays()
+                #    continue
+
                 if tyyppi not in VIITETYYPIT:
                     self.io.write("Tuntematon tyyppi.")
                     continue
 
-                # pyydä käyttäjältä avain ja tarkista, että se on sallitussa
-                avain = self.io.read("Anna avain: ").strip()
-                tarkistus_tulos1 = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
-                while not tarkistus_tulos1 == "ok":
-                    avain = self.io.read(tarkistus_tulos1 + ": ").strip()
-                    tarkistus_tulos1 = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
+                avain = self.kysy_avain()
 
-                # pyydä käyttäjältä pakolliset arvot, ja tarkista että ne ovat sallittuja
-                kentat = {}
-                for kentta in VIITETYYPIT[tyyppi]["pakolliset"]:
-                    arvo = self.io.read(kentta + " (pakollinen): ").strip()
-                    tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
-                    while not tarkistus_tulos2 == "ok":
-                        arvo = self.io.read(tarkistus_tulos2 + ": ").strip()
-                        tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
-                    kentat[kentta] = arvo
+                kentat = self.kysy_kentat(tyyppi)
 
-                for kentta in VIITETYYPIT[tyyppi]["valinnaiset"]:
-                    arvo = self.io.read(kentta + " (valinnainen, enter ohittaa): ").strip()
-                    if arvo:
-                        kentat[kentta] = arvo
-
-                if self.viittaus_kirjasto.lisaa_viite(tyyppi, avain, kentat):
-                    self.io.write("Viite lisätty.")
-                else:
-                    self.io.write("Viitettä ei lisätty, pakollisia kenttiä puuttuu.")
+                self.lisaa_kirjastoon(tyyppi, avain, kentat)
 
             elif komento == "poista":
                 avain = self.io.read("Anna poistettavan teoksen avain: ")
@@ -74,3 +59,46 @@ class App:
                 self.io.write(viite)
         else:
             self.io.write("Hakuehdoilla ei löytynyt viitteitä.")
+
+    def doi_lisays(self):
+        doi = self.io.read("Anna DOI: ").strip()
+        doi_tarkistus = self.viittaus_kirjasto.tarkista_arvo("doi", doi)
+        while not doi_tarkistus == "ok":
+            doi = self.io.read(doi_tarkistus + ": ").strip()
+            doi_tarkistus = self.viittaus_kirjasto.tarkista_arvo("doi", doi)
+        ## tee: pitää toimia niin että haetaan viitteen tiedot DOI:n avulla ja lisätään ne viittauskirjastoon
+        ## tee: kutsu kysy_avain kun käyttäjä on hyväksynyt DOI:n ja haettu viite on valmis lisättäväksi
+        # Tällä hetkellä vain tarkistetaan DOI:n muoto
+
+    def kysy_avain(self):
+        # pyydä käyttäjältä avain ja tarkista, että se on sallitussa muodossa ja että sitä ei ole jo käytetty
+        avain = self.io.read("Anna avain: ").strip()
+        tarkistus_tulos = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
+        while not tarkistus_tulos == "ok":
+            avain = self.io.read(tarkistus_tulos + ": ").strip()
+            tarkistus_tulos = self.viittaus_kirjasto.tarkista_arvo("avain", avain)
+        return avain
+
+    def kysy_kentat(self, tyyppi):
+        # pyydä käyttäjältä pakolliset arvot, ja tarkista että ne ovat sallittuja
+        kentat = {}
+        for kentta in VIITETYYPIT[tyyppi]["pakolliset"]:
+            arvo = self.io.read(kentta + " (pakollinen): ").strip()
+            tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
+            while not tarkistus_tulos2 == "ok":
+                arvo = self.io.read(tarkistus_tulos2 + ": ").strip()
+                tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
+            kentat[kentta] = arvo
+
+        # pyydä käyttäjältä valinnaisest arvot
+        for kentta in VIITETYYPIT[tyyppi]["valinnaiset"]:
+            arvo = self.io.read(kentta + " (valinnainen, enter ohittaa): ").strip()
+            if arvo:
+                kentat[kentta] = arvo
+        return kentat
+
+    def lisaa_kirjastoon(self, tyyppi, avain, kentat):
+        if self.viittaus_kirjasto.lisaa_viite(tyyppi, avain, kentat):
+            self.io.write("Viite lisätty.")
+        else:
+            self.io.write("Viitettä ei lisätty, pakollisia kenttiä puuttuu.")
