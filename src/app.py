@@ -1,6 +1,5 @@
 from viitetyypit import VIITETYYPIT
 from web_scraper import WebScraper
-from lahdeviittaus import Lahdeviittaus
 class App:
     def __init__(self, viittaus_kirjasto, io):
         self.viittaus_kirjasto = viittaus_kirjasto
