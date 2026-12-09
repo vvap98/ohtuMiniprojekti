@@ -34,7 +34,7 @@ class WebScraper:
             return response.text
 
         except requests.RequestException as e:
-            raise RuntimeError(f"DOI-viitteen hakeminen epäonnistui: {e}")
+            raise RuntimeError(f"DOI-viitteen hakeminen epäonnistui: {e}") from e
 
     def muunna_kentiksi(self, bibtex):
 
