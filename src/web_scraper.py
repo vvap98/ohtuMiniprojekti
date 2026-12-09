@@ -1,4 +1,5 @@
 from urllib.parse import urlparse, unquote
+import re
 import bibtexparser
 import requests
 
@@ -6,7 +7,7 @@ from viitetyypit import VIITETYYPIT
 
 class WebScraper:
 
-    def hae_doi(self, url):
+    def hae_doi_linkista(self, url):
         parsed_url = urlparse(url)
 
         if parsed_url.hostname != "dl.acm.org":
@@ -22,14 +23,9 @@ class WebScraper:
     def hae_bibtex(self, doi):
         try:
             response = requests.get(
-                "https://dl.acm.org/action/exportCitation",
-                params={
-                    "doi": doi,
-                    "format": "bibtex"
-                },
+                f"https://doi.org/{doi}",
                 headers={
-                    "User-Agent": "Mozilla/5.0",
-                    "Accept": "text/plain, */*"
+                    "Accept": "application/x-bibtex; charset=utf-8"
                 },
                 timeout=15
             )
@@ -38,10 +34,25 @@ class WebScraper:
             return response.text
 
         except requests.RequestException as e:
-            raise RuntimeError(f"ACM-viitteen hakeminen epäonnistui: {e}")
+            raise RuntimeError(f"DOI-viitteen hakeminen epäonnistui: {e}")
 
     def muunna_kentiksi(self, bibtex):
-        tietokanta = bibtexparser.loads(bibtex)
+
+        kuukaudet = (
+               "January", "February", "March", "April",
+               "May", "June", "July", "August",
+               "September", "October", "November", "December"
+        )
+
+        for kuukausi in kuukaudet:
+            bibtex = re.sub(
+                rf"(?i)(\bmonth\s*=\s*){kuukausi}\b",
+                rf"\1{{{kuukausi}}}",
+                bibtex
+            )
+        
+        parser = bibtexparser.bparser.BibTexParser(common_strings=True)
+        tietokanta = bibtexparser.loads(bibtex, parser=parser)
 
         if len(tietokanta.entries) != 1:
             raise ValueError("BibTeX-viitteen lukeminen epäonnistui.")

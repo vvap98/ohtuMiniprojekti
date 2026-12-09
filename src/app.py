@@ -1,8 +1,11 @@
 from viitetyypit import VIITETYYPIT
+from web_scraper import WebScraper
+from lahdeviittaus import Lahdeviittaus
 class App:
     def __init__(self, viittaus_kirjasto, io):
         self.viittaus_kirjasto = viittaus_kirjasto
         self.io = io
+        self.web_scraper = WebScraper()
 
     def run(self):
         self.io.write("Tervetuloa viittauskirjastoon!")
@@ -76,6 +79,44 @@ class App:
 
     def linkin_lisays(self):
         avain = self.kysy_avain()
+
+        while True:
+            url = self.io.read(
+                "Anna linkki (vain ACM): "
+            ).strip()
+
+            if not url:
+                return
+
+            try:
+                doi = self.web_scraper.hae_doi_linkista(url)
+                bibtex = self.web_scraper.hae_bibtex(doi)
+
+                self.io.write("Haettu BibTex: ")
+                self.io.write(bibtex)
+                
+                tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
+
+            except (ValueError, RuntimeError) as e:
+                self.io.write(str(e))
+                continue
+
+            viite = Lahdeviittaus(tyyppi, avain, kentat)
+
+            self.io.write("Haettu viite:")
+            self.io.write(viite)
+
+            vastaus = self.io.read(
+                "Lisätänkö viite (kylla/ei): "
+            ).strip().lower()
+
+            if vastaus in ("kyllä", "kylla", "k"):
+                self.lisaa_kirjastoon(tyyppi, avain, kentat)
+                return
+
+            self.io.write("Viitettä ei lisätty.")
+            return
+        
 
     def kysy_avain(self):
         # pyydä käyttäjältä avain ja tarkista, että se on sallitussa muodossa ja että sitä ei ole jo käytetty

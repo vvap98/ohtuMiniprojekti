@@ -9,24 +9,24 @@ class TestWebScraper(unittest.TestCase):
     def setUp(self):
         self.scraper = WebScraper()
 
-    def test_hae_doi(self):
+    def test_hae_doi_linkista(self):
         url = "https://dl.acm.org/doi/10.1145/3511095.3531271"
 
-        doi = self.scraper.hae_doi(url)
+        doi = self.scraper.hae_doi_linkista(url)
 
         self.assertEqual(doi, "10.1145/3511095.3531271")
 
-    def test_hae_doi_invalid_domain(self):
+    def test_hae_doi_linkista_invalid_domain(self):
         url = "https://www.google.com/doi/10.1145/3511095.3531271"
 
         with self.assertRaises(ValueError):
-            self.scraper.hae_doi(url)
+            self.scraper.hae_doi_linkista(url)
 
-    def test_hae_doi_invalid_path(self):
+    def test_hae_doi_linkista_invalid_path(self):
         url = "https://dl.acm.org/citation/10.1145/3511095.3531271"
 
         with self.assertRaises(ValueError):
-            self.scraper.hae_doi(url)
+            self.scraper.hae_doi_linkista(url)
 
     @patch("web_scraper.requests.get")
     def test_hae_bibtex(self, mock_get):
