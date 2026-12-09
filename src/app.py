@@ -9,12 +9,16 @@ class App:
         while True:
             komento = self.io.read("Anna komento (lisaa, poista, nayta, lopeta, luo bibtex): ")
             if komento == "lisaa":
-                tyyppi = self.io.read("Anna tyyppi (doi, " + ", ".join(VIITETYYPIT) + "): ")
+                tyyppi = self.io.read("Anna tyyppi (doi, linkki " + ", ".join(VIITETYYPIT) + "): ")
                 # DOI-viitteiden lisääminen on erillinen prosessi
                 # ota alla oleva koodi käyttöön, kun DOI-viitteiden lisääminen on toteutettu
                 #if tyyppi == "doi":
                 #    self.doi_lisays()
                 #    continue
+
+                if tyyppi == "linkki":
+                    self.linkin_lisays()
+                    continue
 
                 if tyyppi not in VIITETYYPIT:
                     self.io.write("Tuntematon tyyppi.")
@@ -69,6 +73,9 @@ class App:
         ## tee: pitää toimia niin että haetaan viitteen tiedot DOI:n avulla ja lisätään ne viittauskirjastoon
         ## tee: kutsu kysy_avain kun käyttäjä on hyväksynyt DOI:n ja haettu viite on valmis lisättäväksi
         # Tällä hetkellä vain tarkistetaan DOI:n muoto
+
+    def linkin_lisays(self):
+        avain = self.kysy_avain()
 
     def kysy_avain(self):
         # pyydä käyttäjältä avain ja tarkista, että se on sallitussa muodossa ja että sitä ei ole jo käytetty
