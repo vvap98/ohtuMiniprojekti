@@ -103,9 +103,6 @@ class App:
 
             viite = Lahdeviittaus(tyyppi, avain, kentat)
 
-            self.io.write("Haettu viite:")
-            self.io.write(viite)
-
             vastaus = self.io.read(
                 "Lisätänkö viite (kylla/ei): "
             ).strip().lower()
