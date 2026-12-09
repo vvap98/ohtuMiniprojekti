@@ -101,8 +101,6 @@ class App:
                 self.io.write(str(e))
                 continue
 
-            viite = Lahdeviittaus(tyyppi, avain, kentat)
-
             vastaus = self.io.read(
                 "Lisätänkö viite (kylla/ei): "
             ).strip().lower()
