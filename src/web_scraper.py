@@ -72,7 +72,12 @@ class WebScraper:
             if kentta not in viite or not viite[kentta].strip()
         ]
 
-        if puuttuvat:
-            raise ValueError(f"Viitteestä puuttuu pakollisia kenttiä: {', '.join(puuttuvat)}")
+        for puuttuva in puuttuvat:
+            arvo = input(f"Anna pakollinen kenttä '{puuttuva}': ").strip()
+
+            while not arvo:
+                arvo = input(f"Kenttä '{puuttuva}' ei voi olla tyhjä. Anna arvo: ").strip()
+
+            viite[puuttuva] = arvo
 
         return tyyppi, viite

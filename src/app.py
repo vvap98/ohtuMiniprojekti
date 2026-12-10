@@ -12,11 +12,10 @@ class App:
             komento = self.io.read("Anna komento (lisaa, poista, nayta, lopeta, luo bibtex): ")
             if komento == "lisaa":
                 tyyppi = self.io.read("Anna tyyppi (doi, linkki " + ", ".join(VIITETYYPIT) + "): ")
-                # DOI-viitteiden lisääminen on erillinen prosessi
-                # ota alla oleva koodi käyttöön, kun DOI-viitteiden lisääminen on toteutettu
-                #if tyyppi == "doi":
-                #    self.doi_lisays()
-                #    continue
+
+                if tyyppi == "doi":
+                    self.doi_lisays()
+                    continue
 
                 if tyyppi == "linkki":
                     self.linkin_lisays()
@@ -69,12 +68,35 @@ class App:
     def doi_lisays(self):
         doi = self.io.read("Anna DOI: ").strip()
         doi_tarkistus = self.viittaus_kirjasto.tarkista_arvo("doi", doi)
+
         while not doi_tarkistus == "ok":
             doi = self.io.read(doi_tarkistus + ": ").strip()
             doi_tarkistus = self.viittaus_kirjasto.tarkista_arvo("doi", doi)
-        ## tee: pitää toimia niin että haetaan viitteen tiedot DOI:n avulla ja lisätään ne viittauskirjastoon
-        ## tee: kutsu kysy_avain kun käyttäjä on hyväksynyt DOI:n ja haettu viite on valmis lisättäväksi
-        # Tällä hetkellä vain tarkistetaan DOI:n muoto
+
+        avain = self.kysy_avain()
+
+        while True:
+            try:
+                bibtex = self.web_scraper.hae_bibtex(doi)
+                self.io.write("Haettu BibTex: ")
+                self.io.write(bibtex)
+                
+                tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
+
+            except (ValueError, RuntimeError) as e:
+                self.io.write(str(e))
+                continue
+
+            vastaus = self.io.read(
+                "Lisätänkö viite (kylla/ei): "
+            ).strip().lower()
+
+            if vastaus in ("kyllä", "kylla", "k"):
+                self.lisaa_kirjastoon(tyyppi, avain, kentat)
+                return
+
+            self.io.write("Viitettä ei lisätty.")
+            return
 
     def linkin_lisays(self):
         avain = self.kysy_avain()
