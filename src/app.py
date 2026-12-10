@@ -85,7 +85,7 @@ class App:
 
             except (ValueError, RuntimeError) as e:
                 self.io.write(str(e))
-                continue
+                break
 
             vastaus = self.io.read(
                 "Lisätänkö viite (kylla/ei): "
