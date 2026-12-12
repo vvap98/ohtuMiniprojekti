@@ -24,6 +24,8 @@ jobs:
       - name: Run tests
         #  palauttaa koodin 5 jos testejä ei löydy. kun testejä on poista || [ $? -eq 5 ]
         run: uv run coverage run --branch -m pytest
+      - name: Run robot tests
+        run: uv run robot --pythonpath src tests
       - name: Run pylint test
         run: uv run pylint src
       - name: Coverage report

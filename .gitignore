@@ -4,3 +4,7 @@ assets/external/
 __pycache__/
 *.py[cod]
 .web
+.coverage
+log.html
+output.xml
+report.html
