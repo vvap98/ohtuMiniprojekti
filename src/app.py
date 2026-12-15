@@ -78,8 +78,11 @@ class App:
         while True:
             try:
                 bibtex = self.web_scraper.hae_bibtex(doi)
-                self.io.write("Haettu BibTex: ")
-                self.io.write(bibtex)
+
+                tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
+                viite = self.viittaus_kirjasto.bibtex_tulostukseksi(tyyppi, avain, kentat)
+                self.io.write("Haettu BibTex: \n")
+                self.io.write(viite)
                 
                 tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
 
@@ -113,8 +116,10 @@ class App:
                 doi = self.web_scraper.hae_doi_linkista(url)
                 bibtex = self.web_scraper.hae_bibtex(doi)
 
-                self.io.write("Haettu BibTex: ")
-                self.io.write(bibtex)
+                tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
+                viite = self.viittaus_kirjasto.bibtex_tulostukseksi(tyyppi, avain, kentat)
+                self.io.write("Haettu BibTex:\n")
+                self.io.write(viite)
                 
                 tyyppi, kentat = self.web_scraper.muunna_kentiksi(bibtex)
 

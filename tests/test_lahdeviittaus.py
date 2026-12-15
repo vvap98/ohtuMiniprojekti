@@ -78,4 +78,4 @@ class TestLahdeviittaus(unittest.TestCase):
     def test_str_tarkka_muoto(self):
         viite = Lahdeviittaus("misc", "k1", {"title": "Testi", "year": "2026"})
 
-        self.assertEqual(str(viite), "[k1] (misc) title: Testi, year: 2026")
+        self.assertEqual(str(viite), "[k1] (misc) title: Testi" + "\n" +"year: 2026" + "\n")

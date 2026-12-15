@@ -17,6 +17,13 @@ class Viittauskirjasto:
         self.tallenna()
         return True
 
+    def bibtex_tulostukseksi(self, tyyppi, avain, kentat):
+        lahde_viittaus = Lahdeviittaus(tyyppi, avain, kentat)
+        if lahde_viittaus.puuttuvat_pakolliset():
+            return "Virheellinen bibtex"
+        return lahde_viittaus
+    
+    
     def poista_viite(self, avain):
         poistettu = False
         for lahde_viittaus in self.viitteet:
