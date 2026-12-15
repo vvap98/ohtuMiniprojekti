@@ -154,7 +154,7 @@ class App:
                 tarkistus_tulos2 = self.viittaus_kirjasto.tarkista_arvo(kentta, arvo)
             kentat[kentta] = arvo
 
-        # pyydä käyttäjältä valinnaisest arvot
+        # pyydä käyttäjältä valinnaiset arvot
         for kentta in VIITETYYPIT[tyyppi]["valinnaiset"]:
             arvo = self.io.read(kentta + " (valinnainen, enter ohittaa): ").strip()
             if arvo:
