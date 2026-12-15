@@ -16,6 +16,6 @@ class Lahdeviittaus:
         return puuttuvat
 
     def __str__(self):
-        return f"[{self.avain}] ({self.tyyppi}) " + ", ".join(
+        return f"[{self.avain}] ({self.tyyppi}) " + "\n".join(
             f"{nimi}: {arvo}" for nimi, arvo in self.kentat.items()
-        )
+        ) + "\n"
