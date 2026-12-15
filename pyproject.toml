@@ -8,8 +8,10 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "bibtexparser<2",
     "pylint>=4.1.5",
     "reflex>=0.11.0",
+    "requests>=2.34.2",
 ]
 
 requires = ["uv_build>=0.13.7,<0.14.0"]
@@ -19,6 +21,7 @@ build-backend = "uv_build"
 dev = [
     "coverage>=7.17.4",
     "pytest>=9.2.0",
+    "robotframework>=7.5.1",
 ]
 
 [tool.pytest.ini_options]
