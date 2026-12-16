@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/vvap98/ohtuMiniprojekti/actions/workflows/main.yml/badge.svg)](https://github.com/vvap98/ohtuMiniprojekti/actions)
 [![codecov](https://codecov.io/gh/vvap98/ohtuMiniprojekti/graph/badge.svg?token=21MX4XRYI6)](https://codecov.io/gh/vvap98/ohtuMiniprojekti)
+[![Google Docs](https://img.shields.io/badge/Google%20Docs-Raportti-4285F4?style=for-the-badge&logo=googledocs&logoColor=white)](https://docs.google.com/document/d/1y0yzAoZNI3I4YndOM5ZYPT3Mo6kV-pHn2yeBCnJZUZw/edit?usp=sharing)
 
 
 ## Definition of Done
